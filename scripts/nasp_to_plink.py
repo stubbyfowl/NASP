@@ -25,7 +25,7 @@ def get_field_index(matrix_in):
 def transpose_matrix(matrix, last):
     out_matrix = open("tmp.matrix", "w")
     reduced = [ ]
-    my_matrix = open(matrix, "rU")
+    my_matrix = open(matrix, "r")
     firstLine = my_matrix.readline()
     first_fields = firstLine.split("\t")
     reduced.append(first_fields)
@@ -44,7 +44,7 @@ def transpose_matrix(matrix, last):
 def create_ped_file(matrix, groups_file, prefix, last):
     outfile = open("%s.ped" % prefix, "w")
     groups_dict = {}
-    for line in open(groups_file, "U"):
+    for line in open(groups_file, "r"):
         group_fields = line.split()
         str1=group_fields[0]
         str2=group_fields[1]
@@ -53,7 +53,7 @@ def create_ped_file(matrix, groups_file, prefix, last):
         else:
             groups_dict.update({str1:str2})
     ref_fields = []
-    for line in open(matrix, "rU"):
+    for line in open(matrix, "r"):
         fields = line.split()
         if fields[0] == "LocusID":
             pass
@@ -89,7 +89,7 @@ def create_map_file(matrix, prefix):
     outfile = open('%s.map' % prefix,'w')
     chromosome = {}
     count = 0
-    for line in open(matrix, 'U'):
+    for line in open(matrix, 'r'):
         if line.startswith('LocusID') or line.startswith('Reference'):
             pass
         else:
@@ -109,7 +109,7 @@ def create_map_file(matrix, prefix):
 
 def make_groups_dict(groups_file):
     groups_dict = {}
-    for line in open(groups_file, "U"):
+    for line in open(groups_file, "r"):
         fields = line.split()
         try:
             groups_dict[fields[1]].append(fields[0])
@@ -118,7 +118,7 @@ def make_groups_dict(groups_file):
     return groups_dict
 
 def convert_nasp_matrix(matrix):
-    in_matrix = open(matrix, "U")
+    in_matrix = open(matrix, "r")
     out_matrix = open("redux.matrix", "w")
     firstLine = in_matrix.readline()
     first_fields = firstLine.split("\t")
@@ -158,7 +158,7 @@ def make_temp_groups_file(affected, unaffected):
 
 def parse_plink_file(plink_out, alpha):
     sig_hits = []
-    for line in open(plink_out, "rU"):
+    for line in open(plink_out, "r"):
         if line.startswith("CHR"):
             pass
         else:
@@ -199,7 +199,7 @@ def main(nasp_matrix, groups_file, prefix, alpha):
     else:
         affected = []
         unaffected = []
-        for line in open(groups_file, "U"):
+        for line in open(groups_file, "r"):
             fields = line.split()
             if fields[1] == "0":
                 pass

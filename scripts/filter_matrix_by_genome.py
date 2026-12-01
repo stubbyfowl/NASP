@@ -7,7 +7,7 @@ from optparse import OptionParser
 from collections import deque
 
 def filter_genomes(genomes, in_matrix, action):
-    in_matrix = open(in_matrix, "rU")
+    in_matrix = open(in_matrix, "r")
     firstLine = in_matrix.readline()
     first_fields = firstLine.split()
     #indexes the column right after sequence data
@@ -29,7 +29,7 @@ def filter_genomes(genomes, in_matrix, action):
     in_matrix.close()
 
 def filter_matrix(to_keep, in_matrix, prefix):
-    matrix = open(in_matrix, "rU")
+    matrix = open(in_matrix, "r")
     outfile = open("%s_genomes.matrix" % prefix, "w")
     for line in matrix:
         fields = line.split()

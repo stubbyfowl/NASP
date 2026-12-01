@@ -18,7 +18,7 @@ def test_file(option, opt_str, value, parser):
 
 def make_map_dict(map):
     my_dict = {}
-    for line in open(map, "rU"):
+    for line in open(map, "r"):
         new_line = line.strip()
         fields = new_line.split()
         my_dict.update({fields[0]:fields[1]})
@@ -26,7 +26,7 @@ def make_map_dict(map):
 
 def rename_vcf_file(vcf, my_map):
     outfile = open("tmp.vcf_xyx", "w")
-    for line in open(vcf, "rU"):
+    for line in open(vcf, "r"):
         if line.startswith("#"):
             outfile.write(line)
         else:
@@ -57,7 +57,7 @@ def parse_output_file():
     tmp_list.append("locus")
     tmp_list.append("ncbi_id")
     line_list.append(tmp_list)
-    for line in open("tmp.snpeff.out", "rU"):
+    for line in open("tmp.snpeff.out", "r"):
         fields_of_interest = []
         new_line = line.strip()
         if new_line.startswith("#"):

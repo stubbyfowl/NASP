@@ -31,7 +31,7 @@ def _get_contigs(reference):
     return contigs
 
 def _get_index_range(in_matrix):
-    matrix=open(in_matrix, "rU")
+    matrix=open(in_matrix, "r")
     firstLine = matrix.readline()
     first_fields = firstLine.split("\t")
     last=first_fields.index("#SNPcall")
@@ -42,7 +42,7 @@ def _filter_matrix(matrix, prefix, distance, contigs):
     """filter NASP matrix for SNPS that are far apart"""
     import math
     out_file = "%s_distance_filtered.matrix" % prefix
-    in_matrix=open(matrix, "U")
+    in_matrix=open(matrix, "r")
     out_matrix=open(out_file, "w")
     first_line = in_matrix.readline()
     out_matrix.write(first_line,)
@@ -77,7 +77,7 @@ def _filter_matrix(matrix, prefix, distance, contigs):
 def _matrix_to_fasta(in_file, prefix):
     """converts a NASP matrix to fasta format"""
     reduced = []
-    in_matrix = open(in_file, "rU")
+    in_matrix = open(in_file, "r")
     out_file = "%s_distance_filtered.fasta" % prefix
     out_fasta = open(out_file, "w")
     last = _get_index_range(in_file)
