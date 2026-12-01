@@ -46,6 +46,26 @@ produce empty VCFs. It's now retired the same way SolSNP was:
 
 `_run_samtools` is left in place for anyone who later ports it to `bcftools call`.
 
+## 5. `"rU"` / `"U"` file modes in helper scripts
+
+Python 3.11 removed the `"U"` (universal newlines) file mode, so `open(path, "rU")` now raises
+`ValueError: invalid mode`. Text mode has handled every newline style since Python 3.0, so all 16
+occurrences in `scripts/filter_matrix_by_distance.py`, `filter_matrix_by_genome.py`,
+`nasp_to_plink.py` and `annotate_NASP.py` now use `"r"`. Bioconda PR #71307 found this first and
+fixed the first two scripts; this branch covers all four.
+
+## 6. Valid VCF from `nasp export --type vcf`
+
+The Go VCF writer produced files that VCF readers reject or misread:
+- `##fileFormat` instead of `##fileformat`
+- a malformed contig line, with the wrong length
+- **INFO and FORMAT columns swapped on every record**
+- undeclared `AN`/`FT` fields
+- genotype numbers taken from the pattern digit
+
+The fix is the `vcf-export.patch` from bioconda PR #71307 (by PovilasMat), applied unchanged. The
+FASTA export is unaffected.
+
 ## How it was tested
 
 - **Full pipeline on `examples/example_1`** (BWA-mem + GATK 3.8 UnifiedGenotyper + external
@@ -61,18 +81,34 @@ produce empty VCFs. It's now retired the same way SolSNP was:
   `pkg_resources`. All five console scripts work, `nasp matrix` and `nasp export` reach the Go
   binary, and the bundled adapter FASTA is found.
 - **`compileall` with `-W error::SyntaxWarning`** is clean on the same versions.
+- **Helper scripts:** on Python 3.14, `filter_matrix_by_genome.py` failed with
+  `ValueError: invalid mode: 'rU'` before §5. After it, the script correctly removes a genome column
+  from `examples/example_1_output_files/bestsnp.tsv`.
+- **VCF export:** exporting the example `bestsnp.tsv` and checking the VCF structure (line 1,
+  contig lines, column counts, declared INFO/FORMAT keys, genotype values) finds 13 problems before
+  §6 and none after. The FASTA export is byte-identical before and after.
+- **Not re-run after §4–§6:** the full example_1 pipeline run predates them. §5 and §6 touch only
+  the helper scripts and the VCF exporter, which that run's `.tsv` comparison doesn't cover.
 
 ## Not changed (deliberately)
 
-- **Go code.** `command/align`, `command/index` and `command/snpcall` don't compile and aren't
-  used by `main.go`. `command/align/cmd.go` also still contains the old `samtools sort`
-  form. The Go tests don't compile either. None of this affects the `nasptool` binary.
+- **Go code, apart from the VCF exporter (§6).** `command/align`, `command/index` and
+  `command/snpcall` don't compile and aren't used by `main.go`. `command/align/cmd.go` also still
+  contains the old `samtools sort` form. The Go tests don't compile either, and `go vet` reports a
+  pre-existing `ReadFrom` signature warning in `command/export`. None of this affects the
+  `nasptool` binary.
 - **`setup.py` version** (still `1.2.0` at tag `v1.2.1`) and the Python 3.3/3.4 classifiers.
   Those are the maintainer's call.
 
-## For the bioconda recipe
+## Relationship to the bioconda package
 
-With these fixes in a release, the recipe can drop the `samtools >=1.1,<1.2` and
-`setuptools <82` pins and build for every Python bioconda supports. Until then, the
-recipe-only fix for 1.2.1 is limited to Python 3.10/3.11, because samtools 1.1 requires
-OpenSSL 1.1.1 and conda-forge's Python 3.12+ requires OpenSSL 3.
+As of November 2026, bioconda's `nasp` 1.2.1 build 4 (PR #71307) applies its own equivalent
+patches to the 1.2.1 release:
+- the `pkg_resources` replacement (via `os.path`)
+- the newer `samtools sort` syntax, with samtools pinned to 1.3.1
+- the `"rU"` fix in the two installed scripts
+- the VCF-export fix
+- the SAMtools caller **rewritten** to `bcftools call -c`, where this branch retires it
+
+This branch carries the same fixes, plus the regex and remaining-script fixes, as source changes
+for a future upstream release.
